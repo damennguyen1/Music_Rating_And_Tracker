@@ -25,20 +25,10 @@
     },
     {
       "hidden": true,
-      "name": "Qt-Default",
-      "inherits": "qt 6.12.1",
-      "vendor": {
-        "qt-project.org/Default": {
-          "checksum": "rcF8jDUA+fe42ApzM3KthwDMLEo="
-        }
-      }
-    },
-    {
-      "hidden": true,
       "name": "qt 6.12.1",
       "inherits": "Qt",
       "environment": {
-        "QTDIR": "C:/Qt/6.12.1/msvc2022_64"
+        "QTDIR": "C:/Qt/6.12.0/msvc2022_64"
       },
       "architecture": {
         "strategy": "external",
@@ -47,14 +37,42 @@
       "generator": "Ninja",
       "vendor": {
         "qt-project.org/Version": {
-          "checksum": "wqDpED5jzKyr7Nf/V9OTjwmNAvQ="
+          "checksum": "Qvwi5i88kGU5rc+IyVKuJrtpMHY="
+        }
+      }
+    },
+    {
+      "hidden": true,
+      "name": "Qt-Default",
+      "inherits": "QtDoodmbap",
+      "vendor": {
+        "qt-project.org/Default": {
+          "checksum": "Xh8uE6QYQoPSKd0oiFtV71yka1I="
+        }
+      }
+    },
+    {
+      "hidden": true,
+      "name": "QtDoodmbap",
+      "inherits": "Qt",
+      "environment": {
+        "QTDIR": "C:/Qt/6.12.0/msvc2022_64"
+      },
+      "architecture": {
+        "strategy": "external",
+        "value": "x64"
+      },
+      "generator": "Ninja",
+      "vendor": {
+        "qt-project.org/Version": {
+          "checksum": "tshuMee+XV1AU284CIhu5gmvZP4="
         }
       }
     }
   ],
   "vendor": {
     "qt-project.org/Presets": {
-      "checksum": "MQv0kRx8MzMM+crDZCbsx4+EbTE="
+      "checksum": "ldZSrrCRv5GOjIXr+oyKGnLdEoE="
     }
   }
 }
