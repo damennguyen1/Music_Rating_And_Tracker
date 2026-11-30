@@ -13,6 +13,7 @@ qt_add_executable(MusicTracker
 	MusicTracker.cpp
 	MusicTracker.ui
 	MusicItem.h
+	MusicPersistence.h
 	Song.h
 	Album.h
 	Artist.h
