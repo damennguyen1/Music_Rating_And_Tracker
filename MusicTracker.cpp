@@ -1,14 +1,24 @@
 #include <QApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QHBoxLayout>
 #include <QHeaderView>
+#include <QInputDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QVBoxLayout>
 
 #include "MusicItem.h"
 #include "Song.h"
 #include "Album.h"
 #include "Artist.h"
+#include "MusicPersistence.h"
 #include "ui_MusicTracker.h"
 
 // Add example entries shown when the application starts.
@@ -40,17 +50,162 @@ public:
             ::addAlbum(entries_, this);
             refresh();
         });
+        connect(ui_.addArtistButton, &QPushButton::clicked, this, [this] {
+            ::addArtist(entries_, this);
+            refresh();
+        });
+        connect(ui_.saveButton, &QPushButton::clicked, this, [this] {
+            if (activeProfile_.isEmpty()) {
+                bool ok = false;
+                const QString name = QInputDialog::getText(
+                    this, "New Profile", "Profile name:", QLineEdit::Normal, {}, &ok);
+                if (!ok || name.trimmed().isEmpty())
+                    return;
+
+                activeProfile_ = profileFileName(name).chopped(5);
+            }
+
+            QString errorMessage;
+            if (saveMusicProfile(entries_, activeProfile_, errorMessage)) {
+                QMessageBox::information(this, "Profile saved",
+                    "Profile '" + activeProfile_ + "' was saved.");
+            }
+            else {
+                QMessageBox::warning(this, "Unable to save library", errorMessage);
+            }
+        });
+        connect(ui_.loadButton, &QPushButton::clicked, this, [this] {
+            QDialog dialog(this);
+            dialog.setWindowTitle("Load Profile");
+
+            auto* layout = new QVBoxLayout(&dialog);
+            layout->addWidget(new QLabel("Select a saved profile:", &dialog));
+
+            auto* profiles = new QListWidget(&dialog);
+            profiles->addItems(savedProfiles());
+            layout->addWidget(profiles);
+
+            auto* newProfileButton = new QPushButton("New Profile", &dialog);
+            auto* profileActionsLayout = new QHBoxLayout;
+            profileActionsLayout->addWidget(newProfileButton);
+
+            auto* deleteProfileButton = new QPushButton("Delete Profile", &dialog);
+            profileActionsLayout->addWidget(deleteProfileButton);
+            layout->addLayout(profileActionsLayout);
+
+            auto* buttons = new QDialogButtonBox(
+                QDialogButtonBox::Open | QDialogButtonBox::Cancel, &dialog);
+            layout->addWidget(buttons);
+
+            connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+            connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+            connect(profiles, &QListWidget::itemDoubleClicked,
+                &dialog, &QDialog::accept);
+            connect(newProfileButton, &QPushButton::clicked, &dialog, [this, &dialog] {
+                bool ok = false;
+                const QString inputName = QInputDialog::getText(
+                    this, "New Profile", "Profile name:", QLineEdit::Normal, {}, &ok);
+                if (!ok || inputName.trimmed().isEmpty())
+                    return;
+
+                const QString profileName = profileFileName(inputName).chopped(5);
+                if (savedProfiles().contains(profileName)) {
+                    QMessageBox::warning(this, "Profile already exists",
+                        "Choose a different profile name.");
+                    return;
+                }
+
+                MusicLibrary newEntries;
+                QString errorMessage;
+                if (!saveMusicProfile(newEntries, profileName, errorMessage)) {
+                    QMessageBox::warning(this, "Unable to create profile", errorMessage);
+                    return;
+                }
+
+                if (!loadMusicProfile(entries_, profileName, errorMessage)) {
+                    QMessageBox::warning(this, "Unable to load new profile", errorMessage);
+                    return;
+                }
+
+                activeProfile_ = profileName;
+                refresh();
+                dialog.accept();
+            });
+            connect(deleteProfileButton, &QPushButton::clicked, &dialog,
+                [this, profiles] {
+                    if (!profiles->currentItem()) {
+                        QMessageBox::warning(this, "No profile selected",
+                            "Select a profile to delete first.");
+                        return;
+                    }
+
+                    const QString profileName = profiles->currentItem()->text();
+                    const QMessageBox::StandardButton confirmation = QMessageBox::question(
+                        this, "Delete Profile",
+                        "Are you sure you want to delete profile '" + profileName + "'?",
+                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+                    if (confirmation != QMessageBox::Yes)
+                        return;
+
+                    if (!QFile::remove(profileFilePath(profileName))) {
+                        QMessageBox::warning(this, "Unable to delete profile",
+                            "The profile could not be deleted.");
+                        return;
+                    }
+
+                    if (activeProfile_ == profileName) {
+                        activeProfile_.clear();
+                        entries_.clear();
+                        refresh();
+                    }
+
+                    delete profiles->takeItem(profiles->currentRow());
+                });
+
+            if (dialog.exec() != QDialog::Accepted || !profiles->currentItem())
+                return;
+
+            const QString selectedProfile = profiles->currentItem()->text();
+            QString errorMessage;
+            if (loadMusicProfile(entries_, selectedProfile, errorMessage)) {
+                activeProfile_ = selectedProfile;
+                refresh();
+                QMessageBox::information(this, "Profile loaded",
+                    "Profile '" + activeProfile_ + "' was loaded.");
+            }
+            else {
+                QMessageBox::warning(this, "Unable to load profile", errorMessage);
+            }
+        });
         connect(ui_.artistsButton, &QPushButton::clicked, this, [this] { showRanking("Artist"); });
         connect(ui_.songsButton, &QPushButton::clicked, this, [this] { showRanking("Song"); });
         connect(ui_.albumsButton, &QPushButton::clicked, this, [this] { showRanking("Album"); });
 
-        loadSampleMusic(entries_);
+        const QStringList profiles = savedProfiles();
+        QString errorMessage;
+        if (!profiles.isEmpty()) {
+            activeProfile_ = profiles.first();
+            if (!loadMusicProfile(entries_, activeProfile_, errorMessage))
+                loadSampleMusic(entries_);
+        }
+        else if (QFile::exists(saveFileName())
+            && loadMusicLibrary(entries_, saveFileName(), errorMessage)) {
+            activeProfile_ = "default";
+        }
+        else {
+            loadSampleMusic(entries_);
+        }
         refresh();
     }
 
 private:
     MusicLibrary entries_;
     Ui::MainWindow ui_;
+    QString activeProfile_;
+
+    static QString saveFileName() {
+        return "music_library.json";
+    }
 
     // Rebuild the table using the selected type filter.
     void refresh() {
