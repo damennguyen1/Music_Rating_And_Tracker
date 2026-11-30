@@ -73,6 +73,27 @@
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="addArtistButton">
+        <property name="text">
+         <string>Add Artist</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="saveButton">
+        <property name="text">
+         <string>Save</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="loadButton">
+        <property name="text">
+         <string>Load</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="controlsSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
