@@ -39,18 +39,7 @@ public:
 
 inline void addArtist(MusicLibrary& entries, const std::string& name,
     const std::string& genre, int rating) {
-    auto artist = std::make_unique<Artist>(name, genre, rating);
-
-    const bool duplicate = std::any_of(entries.begin(), entries.end(),
-        [&](const std::unique_ptr<MusicItem>& entry) {
-            return entry->type() == artist->type()
-                && lowerCase(entry->title()) == lowerCase(artist->title());
-        });
-
-    if (duplicate)
-        throw std::invalid_argument("That artist is already in the library");
-
-    entries.push_back(std::move(artist));
+    addUniqueItem(entries, std::make_unique<Artist>(name, genre, rating));
 }
 
 inline void addArtist(MusicLibrary& entries, QWidget* parent) {

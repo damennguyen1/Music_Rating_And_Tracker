@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <limits>
 #include <memory>
+#include <type_traits>
 #include <vector>
 
 class MusicItem {
@@ -61,6 +62,30 @@ inline std::string lowerCase(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(),
         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return text;
+}
+
+// Add a new item to the library unless the same item is already there.
+// Used with Song, Album, and Artist. Two items match when they have the same
+// type, title, and artist name, ignoring case (an Artist's artist name is its
+// own name). Throws std::invalid_argument on a duplicate, before the library
+// changes.
+template <typename Item>
+void addUniqueItem(MusicLibrary& entries, std::unique_ptr<Item> item) {
+    static_assert(std::is_base_of_v<MusicItem, Item>,
+        "addUniqueItem only accepts MusicItem types");
+
+    const bool duplicate = std::any_of(entries.begin(), entries.end(),
+        [&](const std::unique_ptr<MusicItem>& entry) {
+            return entry->type() == item->type()
+                && lowerCase(entry->title()) == lowerCase(item->title())
+                && lowerCase(entry->artistName()) == lowerCase(item->artistName());
+        });
+
+    if (duplicate)
+        throw std::invalid_argument(
+            "That " + lowerCase(item->type()) + " is already in the library");
+
+    entries.push_back(std::move(item));
 }
 
 // Return items of one type ordered from highest to lowest rating.

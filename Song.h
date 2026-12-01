@@ -38,20 +38,7 @@ public:
 // Add a song using values that have already been collected.
 inline void addSong(MusicLibrary& entries, const std::string& title,
     const std::string& artist, int rating) {
-    auto song = std::make_unique<Song>(title, artist, rating);
-
-    bool duplicate = std::any_of(entries.begin(), entries.end(),
-        [&](const std::unique_ptr<MusicItem>& e) {
-            return e->type() == song->type()
-                && lowerCase(e->title()) == lowerCase(song->title())
-                && lowerCase(e->artistName()) == lowerCase(song->artistName());
-        });
-
-    if (duplicate) {
-        throw std::invalid_argument("That song is already in the library");
-    }
-
-    entries.push_back(std::move(song));
+    addUniqueItem(entries, std::make_unique<Song>(title, artist, rating));
 }
 
 // Create a new song from console input.

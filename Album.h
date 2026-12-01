@@ -74,20 +74,7 @@ inline int getTrackCount() {
 // Add an album using values that have already been collected.
 inline void addAlbum(MusicLibrary& entries, const std::string& title,
     const std::string& artist, int rating, int tracks) {
-    auto album = std::make_unique<Album>(title, artist, rating, tracks);
-
-    bool duplicate = std::any_of(entries.begin(), entries.end(),
-        [&](const std::unique_ptr<MusicItem>& e) {
-            return e->type() == album->type()
-                && lowerCase(e->title()) == lowerCase(album->title())
-                && lowerCase(e->artistName()) == lowerCase(album->artistName());
-        });
-
-    if (duplicate) {
-        throw std::invalid_argument("That album is already in the library");
-    }
-
-    entries.push_back(std::move(album));
+    addUniqueItem(entries, std::make_unique<Album>(title, artist, rating, tracks));
 }
 
 // Create a new album from console input.
