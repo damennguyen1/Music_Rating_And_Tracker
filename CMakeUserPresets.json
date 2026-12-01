@@ -25,54 +25,64 @@
     },
     {
       "hidden": true,
-      "name": "qt 6.12.1",
-      "inherits": "Qt",
-      "environment": {
-        "QTDIR": "C:/Qt/6.12.0/msvc2022_64"
-      },
-      "architecture": {
-        "strategy": "external",
-        "value": "x64"
-      },
+      "name": "MinGW-Base",
       "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "C:/Qt/6.12.0/mingw_64",
+        "CMAKE_C_COMPILER": "C:/Qt/Tools/mingw1310_64/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1310_64/bin/g++.exe",
+        "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
+      },
+      "environment": {
+        "PATH": "C:/Qt/Tools/mingw1310_64/bin;C:/Qt/6.12.0/mingw_64/bin;$penv{PATH}"
+      },
       "vendor": {
-        "qt-project.org/Version": {
-          "checksum": "Qvwi5i88kGU5rc+IyVKuJrtpMHY="
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "hostOS": [
+            "Windows"
+          ],
+          "intelliSenseMode": "linux-gcc-x64"
         }
+      }
+    },
+    {
+      "name": "MinGW-Debug",
+      "displayName": "Qt 6.12 MinGW Debug",
+      "inherits": [
+        "MinGW-Base",
+        "Qt-Default"
+      ],
+      "binaryDir": "${sourceDir}/out/build/mingw-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "MinGW-Release",
+      "displayName": "Qt 6.12 MinGW Release",
+      "inherits": [
+        "MinGW-Base",
+        "Qt-Default"
+      ],
+      "binaryDir": "${sourceDir}/out/build/mingw-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
       "hidden": true,
       "name": "Qt-Default",
-      "inherits": "QtDoodmbap",
+      "inherits": null,
       "vendor": {
         "qt-project.org/Default": {
-          "checksum": "Xh8uE6QYQoPSKd0oiFtV71yka1I="
-        }
-      }
-    },
-    {
-      "hidden": true,
-      "name": "QtDoodmbap",
-      "inherits": "Qt",
-      "environment": {
-        "QTDIR": "C:/Qt/6.12.0/msvc2022_64"
-      },
-      "architecture": {
-        "strategy": "external",
-        "value": "x64"
-      },
-      "generator": "Ninja",
-      "vendor": {
-        "qt-project.org/Version": {
-          "checksum": "tshuMee+XV1AU284CIhu5gmvZP4="
+          "checksum": "VoalogTkyWuFomeO1TLFx0olLJ4="
         }
       }
     }
   ],
   "vendor": {
     "qt-project.org/Presets": {
-      "checksum": "ldZSrrCRv5GOjIXr+oyKGnLdEoE="
+      "checksum": "l2YqJsMPZc+1WdHEMslTugMtUCk="
     }
   }
 }
